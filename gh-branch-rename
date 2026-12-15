@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "Переименовывает указанную ветку на GitHub и локально."
+  echo
+  echo "Usage: $0 <old_name> <new_name>" >&2
+  exit 2
+}
+
+[[ $# -eq 2 ]] || usage
+
+old_name=$1
+new_name=$2
+
+remote=$(git remote get-url origin) || exit
+path=$(printf '%s\n' "$remote" |
+  sed -E 's#^(https://github\.com/|http://github\.com/|git@github\.com:|ssh://git@github\.com/)##; s#\.git/?$##')
+
+owner=${path%%/*}
+repo=${path#*/}
+
+gh api -X POST repos/$owner/$repo/branches/$old_name/rename \
+  -f new_name=$new_name
+
+git branch -m $old_name $new_name
+git fetch origin --prune
+git branch -u origin/$new_name $new_name
