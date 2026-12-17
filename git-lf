@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+while IFS= read -r -d '' path; do
+  [[ -f "$path" ]] || continue
+
+  encoding=$(file --brief --mime-encoding -- "$path")
+  [[ "$encoding" == "binary" ]] && continue
+
+  perl -pi -e 's/\r\n?/\n/g' -- "$path"
+done < <(git ls-tree -r -z --name-only HEAD)
