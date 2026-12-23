@@ -1,0 +1,25 @@
+#!/usr/bin/env -S bash
+set -euo pipefail
+
+script_dir="/home/user/sherpa-onnx-russian-lab"
+
+if [[ $# -ne 1 ]]; then
+  echo "Использование: $0 ПУТЬ_К_АУДИОФАЙЛУ" >&2
+  exit 1
+fi
+
+audio_file=$(realpath "$1")
+
+cd "$script_dir"
+
+if [[ ! -f "$audio_file" ]]; then
+  echo "Файл не найден: $audio_file" >&2
+  exit 1
+fi
+
+source "./.venv/bin/activate"
+
+python "./src/asr_vad.py" \
+  --num-threads 2 \
+  --output-dir "$(dirname "$audio_file")" \
+  --input "$audio_file"
