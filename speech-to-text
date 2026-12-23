@@ -3,12 +3,14 @@ set -euo pipefail
 
 script_dir="/home/user/sherpa-onnx-russian-lab"
 
-if [[ $# -ne 1 ]]; then
-  echo "Использование: $0 ПУТЬ_К_АУДИОФАЙЛУ" >&2
+if [[ $# -lt 1 ]]; then
+  echo "Использование: $0 [АРГУМЕНТЫ_ПРОГРАММЫ...] ПУТЬ_К_АУДИОФАЙЛУ" >&2
   exit 1
 fi
 
-audio_file=$(realpath "$1")
+audio_file="${@: -1}"
+audio_file=$(realpath "$audio_file")
+set -- "${@:1:$(( $# - 1 ))}"
 
 cd "$script_dir"
 
@@ -22,4 +24,5 @@ source "./.venv/bin/activate"
 python "./src/asr_vad.py" \
   --num-threads 2 \
   --output-dir "$(dirname "$audio_file")" \
+  "$@" \
   --input "$audio_file"
